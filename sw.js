@@ -1,6 +1,6 @@
 // App shell cache so the counter opens even without internet.
 // The page itself is fetched fresh first; the server data (rtdb) is never cached here.
-const CACHE = 'tasbeeh-v1';
+const CACHE = 'tasbeeh-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
