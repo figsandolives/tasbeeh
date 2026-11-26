@@ -590,7 +590,18 @@ button{border:0;background:none;cursor:pointer}
   setInterval(() => { renderDate(); if (!document.hidden) pull(); }, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderDate(); render(); hasPending() ? flush() : pull(); } });
   window.addEventListener('online', () => flush());
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    // pick up a new version by itself: check on every open, reload once when it takes over
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded) return; reloaded = true;
+      (hasPending() ? flush() : Promise.resolve()).finally(() => location.reload());
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    }).catch(() => {});
+  }
   window.addEventListener('pagehide', () => { if (hasPending()) flush(); });
 })();
 </script>
